@@ -42,21 +42,310 @@ except Exception:
 MEMORY_DIR = os.path.expanduser("~/.video-code-studio")
 MEMORY_FILE = os.path.join(MEMORY_DIR, "memory.json")
 
-CLASS_LABELS_ZH = {
-    "live_action": "实拍",
-    "ai_video": "AI 生成视频",
-    "avatar": "数字人口播",
-    "cg_3d": "3D 渲染",
-    "code_render": "代码/模板渲染",
-    "screen_capture": "录屏/截图",
-    "still_motion": "静态图推拉",
-    "static_hold": "静帧",
-    "anim_2d": "2D 动画",
-    "stop_motion": "定格动画",
-    "film_footage": "影视片段",
+SUPPORTED_LANGS = ("zh-CN", "zh-TW", "en", "es", "ru", "ja")
+LANG_DISPLAY = {
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    "en": "English",
+    "es": "Español",
+    "ru": "Русский",
+    "ja": "日本語",
+}
+LANG_ALIASES = {
+    "zh": "zh-CN", "cn": "zh-CN", "zh-cn": "zh-CN", "zh_cn": "zh-CN", "chs": "zh-CN", "zh-hans": "zh-CN",
+    "tw": "zh-TW", "hk": "zh-TW", "zh-tw": "zh-TW", "zh_tw": "zh-TW", "zh-hk": "zh-TW", "cht": "zh-TW", "zh-hant": "zh-TW",
+    "en": "en", "en-us": "en", "en-gb": "en", "english": "en",
+    "es": "es", "es-es": "es", "es-419": "es", "sp": "es", "spanish": "es",
+    "ru": "ru", "ru-ru": "ru", "russian": "ru",
+    "ja": "ja", "jp": "ja", "ja-jp": "ja", "japanese": "ja",
 }
 
+CLASS_LABELS_I18N = {
+    "zh-CN": {
+        "live_action": "实拍", "ai_video": "AI 生成视频", "avatar": "数字人口播", "cg_3d": "3D 渲染",
+        "code_render": "代码/模板渲染", "screen_capture": "录屏/截图", "still_motion": "静态图推拉",
+        "static_hold": "静帧", "anim_2d": "2D 动画", "stop_motion": "定格动画", "film_footage": "影视片段",
+    },
+    "zh-TW": {
+        "live_action": "實拍", "ai_video": "AI 生成影片", "avatar": "數位人口播", "cg_3d": "3D 渲染",
+        "code_render": "程式碼/範本渲染", "screen_capture": "錄屏/截圖", "still_motion": "靜態圖推拉",
+        "static_hold": "靜影格", "anim_2d": "2D 動畫", "stop_motion": "定格動畫", "film_footage": "影視片段",
+    },
+    "en": {
+        "live_action": "Live-Action", "ai_video": "AI Video", "avatar": "Digital Avatar", "cg_3d": "3D CG Render",
+        "code_render": "Code / Motion Render", "screen_capture": "Screen Capture", "still_motion": "Still Zoom/Pan",
+        "static_hold": "Static Frame", "anim_2d": "2D Animation", "stop_motion": "Stop-Motion", "film_footage": "Film / TV Footage",
+    },
+    "es": {
+        "live_action": "Grabación Real", "ai_video": "Video IA", "avatar": "Avatar Digital", "cg_3d": "Render 3D CG",
+        "code_render": "Render por Código", "screen_capture": "Captura de Pantalla", "still_motion": "Foto con Movimiento",
+        "static_hold": "Fotograma Estático", "anim_2d": "Animación 2D", "stop_motion": "Stop-Motion", "film_footage": "Metraje de Cine",
+    },
+    "ru": {
+        "live_action": "Натурная съёмка", "ai_video": "ИИ-видео", "avatar": "Цифровой аватар", "cg_3d": "3D-рендер",
+        "code_render": "Кодовый рендер", "screen_capture": "Запись экрана", "still_motion": "Движение по фото",
+        "static_hold": "Статичный кадр", "anim_2d": "2D-анимация", "stop_motion": "Stop-Motion", "film_footage": "Фрагмент кино",
+    },
+    "ja": {
+        "live_action": "実写撮影", "ai_video": "AI 生成動画", "avatar": "デジタルアバター", "cg_3d": "3D CG レンダリング",
+        "code_render": "コード描画", "screen_capture": "画面録画", "still_motion": "静止画ズームパン",
+        "static_hold": "静止画", "anim_2d": "2D アニメ", "stop_motion": "ストップモーション", "film_footage": "映画・ドラマ素材",
+    },
+}
+
+ROUTE_LABELS_I18N = {
+    "zh-CN": {
+        "live_action": "按布光/机位清单实拍，或 AI 图生视频近似",
+        "ai_video": "反推首尾帧/多镜头生成单元调用视频模型",
+        "avatar": "情绪 TTS/克隆 + 数字人口型同步驱动",
+        "cg_3d": "Three.js / Blender / C4D，或 AI 首尾帧近似",
+        "code_render": "纯代码重建（Canvas 2D / Remotion / HyperFrames / Manim）",
+        "screen_capture": "真实软件/游戏界面重新录屏截图",
+        "still_motion": "本地 ffmpeg 静图缩放平移（zoompan）无损重建",
+        "static_hold": "单张静态底图定格 + 后期叠加层",
+        "anim_2d": "角色设定图 + Canvas2D/Spine/AE 或 AI 首尾帧",
+        "stop_motion": "固定机位约 12fps 实物逐帧拍摄（AI 仅可近似）",
+        "film_footage": "版权原片授权剪辑，或按同景别布光翻拍/AI 近似",
+    },
+    "zh-TW": {
+        "live_action": "按打光/機位清單實拍，或 AI 圖生影片近似",
+        "ai_video": "反推首尾影格/多鏡頭生成單元呼叫影片模型",
+        "avatar": "情緒 TTS/複製 + 數位人口型同步驅動",
+        "cg_3d": "Three.js / Blender / C4D，或 AI 首尾影格近似",
+        "code_render": "純程式碼重建（Canvas 2D / Remotion / HyperFrames / Manim）",
+        "screen_capture": "真實軟體/遊戲介面重新錄屏截圖",
+        "still_motion": "本地 ffmpeg 靜圖縮放平移（zoompan）無損重建",
+        "static_hold": "單張靜態底圖定格 + 後期疊加層",
+        "anim_2d": "角色設定圖 + Canvas2D/Spine/AE 或 AI 首尾影格",
+        "stop_motion": "固定機位約 12fps 實物逐影格拍攝（AI 僅可近似）",
+        "film_footage": "版權原片授權剪輯，或按同景別打光翻拍/AI 近似",
+    },
+    "en": {
+        "live_action": "Reshoot using lighting/camera checklist, or approximate via AI I2V",
+        "ai_video": "Reverse-engineer first/last keyframes or multi-shot unit for video model",
+        "avatar": "Expressive TTS / voice clone + digital avatar lip-sync driver",
+        "cg_3d": "Rebuild in Three.js / Blender / C4D, or approximate via AI keyframes",
+        "code_render": "Pure-code rebuild (Canvas 2D / Remotion / HyperFrames / Manim)",
+        "screen_capture": "Re-record authentic app / web / game screen capture",
+        "still_motion": "Zero-cost local ffmpeg zoompan rebuild from still image",
+        "static_hold": "Static base image hold + post-production overlay layer",
+        "anim_2d": "Character sheet + Canvas2D / Spine / AE, or AI start/end keyframes",
+        "stop_motion": "Locked-off ~12fps physical frame-by-frame capture (AI approximates only)",
+        "film_footage": "Licensed source clip edit, or matching framing/lighting reshoot / AI",
+    },
+    "es": {
+        "live_action": "Grabar con lista de luz/cámara o aproximar con video IA (I2V)",
+        "ai_video": "Extraer fotogramas clave o unidad multi-plano para modelo de video IA",
+        "avatar": "TTS expresivo / clonación de voz + sincronización labial de avatar",
+        "cg_3d": "Reconstruir en Three.js / Blender / C4D o aproximar con IA",
+        "code_render": "Reconstrucción en código puro (Canvas 2D / Remotion / HyperFrames / Manim)",
+        "screen_capture": "Volver a grabar la interfaz real de la app / web / juego",
+        "still_motion": "Reconstrucción local sin costo con ffmpeg zoompan",
+        "static_hold": "Imagen base estática + capa de superposición en edición",
+        "anim_2d": "Hoja de personaje + Canvas2D / Spine / AE o fotogramas clave IA",
+        "stop_motion": "Captura física cuadro a cuadro ~12fps con cámara fija",
+        "film_footage": "Edición con licencia oficial o recreación con misma iluminación",
+    },
+    "ru": {
+        "live_action": "Переснять по карте света/камеры или приблизить через AI I2V",
+        "ai_video": "Извлечь ключевые кадры / мульти-шот юнит для видеомодели ИИ",
+        "avatar": "Эмоциональный TTS / клон голоса + липсинк цифрового аватара",
+        "cg_3d": "Воссоздать в Three.js / Blender / C4D или приблизить через ИИ",
+        "code_render": "Воссоздание чистым кодом (Canvas 2D / Remotion / HyperFrames / Manim)",
+        "screen_capture": "Записать реальный интерфейс программы / сайта / игры заново",
+        "still_motion": "Локальная бесплатная пересборка через ffmpeg zoompan",
+        "static_hold": "Статичная подложка + слой оверлеев на монтаже",
+        "anim_2d": "Лист персонажа + Canvas2D / Spine / AE или ключевые кадры ИИ",
+        "stop_motion": "Покадровая физическая съёмка ~12fps со штатива",
+        "film_footage": "Лицензионный исходник или пересъёмка в том же свете/кадрировании",
+    },
+    "ja": {
+        "live_action": "照明・カメラ表に沿って実写再撮影、または AI I2V で近似",
+        "ai_video": "先頭/末尾フレームまたはマルチカット単位を逆算し動画モデルで生成",
+        "avatar": "感情 TTS / 音声クローン + デジタルアバターのリップシンク駆動",
+        "cg_3d": "Three.js / Blender / C4D で再構築、または AI キーフレーム近似",
+        "code_render": "純コード再構築（Canvas 2D / Remotion / HyperFrames / Manim）",
+        "screen_capture": "実アプリ / Web / ゲーム画面を実機で再録画",
+        "still_motion": "ローカル ffmpeg の zoompan で静止画から無劣化再生成",
+        "static_hold": "静止ベース画像＋編集工程のオーバーレイ合成",
+        "anim_2d": "キャラ設定画＋Canvas2D / Spine / AE、または AI 前後フレーム生成",
+        "stop_motion": "固定カメラ約 12fps の実物コマ撮り（AI は近似のみ）",
+        "film_footage": "正規許諾素材を使用、または同画角・照明でリメイク撮影",
+    },
+}
+
+ASPECT_LABELS_I18N = {
+    "zh-CN": {"portrait": "9:16 竖屏", "square": "1:1 方屏", "landscape": "16:9 横屏"},
+    "zh-TW": {"portrait": "9:16 豎屏", "square": "1:1 方屏", "landscape": "16:9 橫屏"},
+    "en": {"portrait": "9:16 Portrait", "square": "1:1 Square", "landscape": "16:9 Landscape"},
+    "es": {"portrait": "9:16 Vertical", "square": "1:1 Cuadrado", "landscape": "16:9 Horizontal"},
+    "ru": {"portrait": "9:16 Вертикальное", "square": "1:1 Квадрат", "landscape": "16:9 Горизонтальное"},
+    "ja": {"portrait": "9:16 縦長", "square": "1:1 正方形", "landscape": "16:9 横長"},
+}
+
+UI_I18N = {
+    "zh-CN": {
+        "report_title": "视频逆向拆解与提示词反推报告",
+        "file_lbl": "文件：", "gen_lbl": "生成时间：", "style_lbl": "风格定调：",
+        "kpi_res": "分辨率 / 画幅", "kpi_fps": "帧率 / 总帧数", "kpi_dur": "时长 / 镜头数",
+        "kpi_pace": "剪辑节奏", "kpi_bpm": "估算 BPM / 卡点", "kpi_vol": "音轨响度",
+        "shots_unit": "镜", "cuts_unit": "刀/分", "no_audio": "无声",
+        "core_summary": "核心梗概：", "sec_storyboard": "全片故事板总览（Storyboard）",
+        "sec_audio": "音轨波形与切镜卡点时间轴（红线 = 镜头切点）",
+        "audio_hint_lbl": "声音线索：", "silences_lbl": "静音停顿：", "motion_lbl": "0.5s 画面变化曲线：",
+        "sec_shots": "逐镜拆解、视觉证据与反推提示词",
+        "route_lbl": "复刻路线：", "palette_lbl": "色板：", "dup_lbl": "重复帧：", "flat_lbl": "平坦度：",
+        "seen_lbl": "画面所见：", "ev_lbl": "证据线索：",
+        "box_img": "首帧图提示词 (Image Prompt)", "box_vid": "动态视频提示词 (Video Prompt)",
+        "box_en": "English Video Prompt", "box_code": "纯代码复刻规格 (Code Spec)",
+        "status_ok": "已复核", "status_warn": "待看图复核",
+        "default_summary": "请运行多模态看图复核并将结果写入 review_answers.json，随后执行 apply-review 自动更新本报告。",
+        "default_style": "待看图定调",
+        "vm_title_suffix": "逆向拆解与提示词反推拆片包", "vm_verdict": "一句话结论",
+        "vm_mix": "制作占比（推断）", "vm_sound": "声音与节奏", "vm_map": "拆片包文件地图（逐层读取，极省 Token）",
+        "vm_uncertain": "不确定点与核验提示", "sum_file": "文件", "sum_mix": "制作占比~",
+        "sum_audio": "声音", "sum_has_audio": "有声", "sum_review": "复核状态", "sum_shots": "逐镜速览",
+    },
+    "zh-TW": {
+        "report_title": "影片逆向拆解與提示詞反推報告",
+        "file_lbl": "檔案：", "gen_lbl": "產生時間：", "style_lbl": "風格定調：",
+        "kpi_res": "解析度 / 畫幅", "kpi_fps": "影格率 / 總影格數", "kpi_dur": "時長 / 鏡頭數",
+        "kpi_pace": "剪輯節奏", "kpi_bpm": "估算 BPM / 卡點", "kpi_vol": "音軌響度",
+        "shots_unit": "鏡", "cuts_unit": "刀/分", "no_audio": "無聲",
+        "core_summary": "核心梗概：", "sec_storyboard": "全片故事板總覽（Storyboard）",
+        "sec_audio": "音軌波形與切鏡卡點時間軸（紅線 = 鏡頭切點）",
+        "audio_hint_lbl": "聲音線索：", "silences_lbl": "靜音停頓：", "motion_lbl": "0.5s 畫面變化曲線：",
+        "sec_shots": "逐鏡拆解、視覺證據與反推提示詞",
+        "route_lbl": "復刻路線：", "palette_lbl": "色板：", "dup_lbl": "重複影格：", "flat_lbl": "平坦度：",
+        "seen_lbl": "畫面所見：", "ev_lbl": "證據線索：",
+        "box_img": "首影格圖提示詞 (Image Prompt)", "box_vid": "動態影片提示詞 (Video Prompt)",
+        "box_en": "English Video Prompt", "box_code": "純程式碼復刻規格 (Code Spec)",
+        "status_ok": "已覆核", "status_warn": "待看圖覆核",
+        "default_summary": "請執行多模態看圖覆核並將結果寫入 review_answers.json，隨後執行 apply-review 自動更新本報告。",
+        "default_style": "待看圖定調",
+        "vm_title_suffix": "逆向拆解與提示詞反推拆片包", "vm_verdict": "一句話結論",
+        "vm_mix": "製作佔比（推斷）", "vm_sound": "聲音與節奏", "vm_map": "拆片包檔案地圖（逐層讀取，極省 Token）",
+        "vm_uncertain": "不確定點與核驗提示", "sum_file": "檔案", "sum_mix": "製作佔比~",
+        "sum_audio": "聲音", "sum_has_audio": "有聲", "sum_review": "覆核狀態", "sum_shots": "逐鏡速覽",
+    },
+    "en": {
+        "report_title": "Video Reverse-Engineering & Prompt-Extraction Report",
+        "file_lbl": "File: ", "gen_lbl": "Generated: ", "style_lbl": "Visual Style: ",
+        "kpi_res": "Resolution / Aspect", "kpi_fps": "FPS / Total Frames", "kpi_dur": "Duration / Shots",
+        "kpi_pace": "Edit Pace", "kpi_bpm": "Est. BPM / Beat Sync", "kpi_vol": "Audio Loudness",
+        "shots_unit": "shots", "cuts_unit": "cuts/min", "no_audio": "Silent",
+        "core_summary": "Summary: ", "sec_storyboard": "Full Storyboard Overview",
+        "sec_audio": "Audio Waveform & Cut-Sync Timeline (Red = Scene Cuts)",
+        "audio_hint_lbl": "Audio clue: ", "silences_lbl": "Silence pauses: ", "motion_lbl": "0.5s motion curve: ",
+        "sec_shots": "Shot-by-Shot Breakdown, Evidence & Reverse Prompts",
+        "route_lbl": "Remake route: ", "palette_lbl": "Palette: ", "dup_lbl": "Dup frames: ", "flat_lbl": "Flatness: ",
+        "seen_lbl": "Visual observation: ", "ev_lbl": "Evidence: ",
+        "box_img": "First-Frame Image Prompt", "box_vid": "Video Prompt (Local)",
+        "box_en": "English Video Prompt", "box_code": "Pure-Code Remake Spec",
+        "status_ok": "Verified", "status_warn": "Needs Visual Review",
+        "default_summary": "Inspect storyboard.jpg & shots/shot_XXX.jpg visually, populate review_answers.json, then run apply-review to refresh this report.",
+        "default_style": "Pending visual review",
+        "vm_title_suffix": "Reverse-Engineering & Prompt-Extraction Reel", "vm_verdict": "One-Line Verdict",
+        "vm_mix": "Production Mix (inferred)", "vm_sound": "Audio & Rhythm", "vm_map": "Progressive Reel File Map",
+        "vm_uncertain": "Uncertainties & Verification Notes", "sum_file": "File", "sum_mix": "Made mix~",
+        "sum_audio": "Audio", "sum_has_audio": "Audio", "sum_review": "Review", "sum_shots": "Shots",
+    },
+    "es": {
+        "report_title": "Informe de Ingeniería Inversa de Video y Extracción de Prompts",
+        "file_lbl": "Archivo: ", "gen_lbl": "Generado: ", "style_lbl": "Estilo Visual: ",
+        "kpi_res": "Resolución / Formato", "kpi_fps": "FPS / Fotogramas", "kpi_dur": "Duración / Planos",
+        "kpi_pace": "Ritmo de Edición", "kpi_bpm": "BPM Est. / Ritmo", "kpi_vol": "Volumen Audio",
+        "shots_unit": "planos", "cuts_unit": "cortes/min", "no_audio": "Sin audio",
+        "core_summary": "Resumen: ", "sec_storyboard": "Storyboard Completo",
+        "sec_audio": "Forma de Onda y Cortes (Línea roja = Corte de plano)",
+        "audio_hint_lbl": "Pista de audio: ", "silences_lbl": "Silencios: ", "motion_lbl": "Curva de cambio 0.5s: ",
+        "sec_shots": "Desglose Plano a Plano, Evidencia y Prompts",
+        "route_lbl": "Ruta de remake: ", "palette_lbl": "Paleta: ", "dup_lbl": "Duplicados: ", "flat_lbl": "Planitud: ",
+        "seen_lbl": "Lo visto en pantalla: ", "ev_lbl": "Evidencia: ",
+        "box_img": "Prompt de Imagen Inicial (Image Prompt)", "box_vid": "Prompt de Video (Video Prompt)",
+        "box_en": "English Video Prompt", "box_code": "Especificación en Código (Code Spec)",
+        "status_ok": "Verificado", "status_warn": "Pendiente de revisión visual",
+        "default_summary": "Revisa storyboard.jpg y shots/shot_XXX.jpg visualmente, completa review_answers.json y ejecuta apply-review.",
+        "default_style": "Pendiente de revisión",
+        "vm_title_suffix": "Paquete de Ingeniería Inversa y Prompts", "vm_verdict": "Veredicto Rápido",
+        "vm_mix": "Mezcla de producción (inferida)", "vm_sound": "Audio y Ritmo", "vm_map": "Mapa de Archivos (Lectura Progresiva)",
+        "vm_uncertain": "Incertidumbres y Notas de Verificación", "sum_file": "Archivo", "sum_mix": "Producción~",
+        "sum_audio": "Audio", "sum_has_audio": "Con audio", "sum_review": "Revisión", "sum_shots": "Planos",
+    },
+    "ru": {
+        "report_title": "Отчёт реверс-инжиниринга видео и извлечения промптов",
+        "file_lbl": "Файл: ", "gen_lbl": "Создано: ", "style_lbl": "Визуальный стиль: ",
+        "kpi_res": "Разрешение / Формат", "kpi_fps": "FPS / Всего кадров", "kpi_dur": "Длительность / Планы",
+        "kpi_pace": "Темп монтажа", "kpi_bpm": "BPM / Попадание в бит", "kpi_vol": "Громкость аудио",
+        "shots_unit": "план.", "cuts_unit": "скл./мин", "no_audio": "Без звука",
+        "core_summary": "Сюжет: ", "sec_storyboard": "Общая раскадровка (Storyboard)",
+        "sec_audio": "Осциллограмма и склейки (Красные линии = склейки)",
+        "audio_hint_lbl": "Аудио-признаки: ", "silences_lbl": "Паузы тишины: ", "motion_lbl": "Кривая движения (0.5с): ",
+        "sec_shots": "Покадровый разбор, улики и промпты",
+        "route_lbl": "Маршрут ремейка: ", "palette_lbl": "Палитра: ", "dup_lbl": "Дубликаты: ", "flat_lbl": "Плоскость: ",
+        "seen_lbl": "В кадре: ", "ev_lbl": "Доказательства: ",
+        "box_img": "Промпт первого кадра (Image Prompt)", "box_vid": "Видео-промпт (Video Prompt)",
+        "box_en": "English Video Prompt", "box_code": "Спецификация для кода (Code Spec)",
+        "status_ok": "Проверено", "status_warn": "Нужна визуальная проверка",
+        "default_summary": "Просмотрите storyboard.jpg и shots/shot_XXX.jpg, заполните review_answers.json и запустите apply-review.",
+        "default_style": "Ожидает визуальной проверки",
+        "vm_title_suffix": "Пакет реверс-инжиниринга и промптов", "vm_verdict": "Краткий вердикт",
+        "vm_mix": "Состав производства (оценка)", "vm_sound": "Звук и ритм", "vm_map": "Карта файлов пакета",
+        "vm_uncertain": "Неопределённости и проверка", "sum_file": "Файл", "sum_mix": "Состав~",
+        "sum_audio": "Звук", "sum_has_audio": "Есть звук", "sum_review": "Проверка", "sum_shots": "Планы",
+    },
+    "ja": {
+        "report_title": "動画リバース解析＆プロンプト逆算レポート",
+        "file_lbl": "ファイル：", "gen_lbl": "生成日時：", "style_lbl": "映像スタイル：",
+        "kpi_res": "解像度 / アスペクト", "kpi_fps": "FPS / 総フレーム数", "kpi_dur": "尺 / カット数",
+        "kpi_pace": "編集テンポ", "kpi_bpm": "推定 BPM / ビート同期", "kpi_vol": "音量ラウドネス",
+        "shots_unit": "カット", "cuts_unit": "回/分", "no_audio": "無音",
+        "core_summary": "概要：", "sec_storyboard": "全体絵コンテ（Storyboard）",
+        "sec_audio": "音声波形＆カット同期タイムライン（赤線＝カット点）",
+        "audio_hint_lbl": "音声の手掛かり：", "silences_lbl": "無音区間：", "motion_lbl": "0.5秒変化曲線：",
+        "sec_shots": "カット別解析・視覚証拠＆逆算プロンプト",
+        "route_lbl": "リメイク経路：", "palette_lbl": "配色：", "dup_lbl": "重複フレーム：", "flat_lbl": "平坦度：",
+        "seen_lbl": "映像描写：", "ev_lbl": "判定根拠：",
+        "box_img": "先頭静止画プロンプト (Image Prompt)", "box_vid": "動画生成プロンプト (Video Prompt)",
+        "box_en": "English Video Prompt", "box_code": "純コード再構築仕様 (Code Spec)",
+        "status_ok": "確認済み", "status_warn": "目視レビュー待ち",
+        "default_summary": "storyboard.jpg と shots/shot_XXX.jpg を目視確認し、review_answers.json を記入後 apply-review を実行してください。",
+        "default_style": "目視レビュー待ち",
+        "vm_title_suffix": "逆解析＆プロンプト逆算パッケージ", "vm_verdict": "一言サマリー",
+        "vm_mix": "制作方式内訳（推定）", "vm_sound": "音声とテンポ", "vm_map": "ファイルマップ（段階読込対応）",
+        "vm_uncertain": "不確定点と確認メモ", "sum_file": "ファイル", "sum_mix": "制作内訳~",
+        "sum_audio": "音声", "sum_has_audio": "音声あり", "sum_review": "レビュー状態", "sum_shots": "カット一覧",
+    },
+}
+
+CLASS_LABELS_ZH = CLASS_LABELS_I18N["zh-CN"]
 VISUAL_ONLY_CLASSES = {"anim_2d", "stop_motion", "film_footage"}
+
+
+def normalize_lang(val, default: str = "zh-CN") -> str:
+    if not val:
+        return default
+    return LANG_ALIASES.get(str(val).strip().lower(), default)
+
+
+def get_default_lang() -> str:
+    if os.path.exists(MEMORY_FILE):
+        try:
+            mem = json.load(open(MEMORY_FILE, encoding="utf-8"))
+            raw = (mem.get("prefs") or {}).get("lang")
+            if raw:
+                return normalize_lang(raw, "zh-CN")
+        except Exception:
+            pass
+    return "zh-CN"
+
+
+def get_class_label(cls_id: str, lang: str = "zh-CN") -> str:
+    return CLASS_LABELS_I18N.get(lang, CLASS_LABELS_ZH).get(cls_id, cls_id)
+
+
+def get_ui(lang: str = "zh-CN") -> dict:
+    return UI_I18N.get(lang, UI_I18N["zh-CN"])
 
 
 def run_cmd(cmd):
@@ -152,6 +441,7 @@ def probe_media(video_path: str) -> dict:
         "width": width,
         "height": height,
         "aspect": "9:16 竖屏" if height > width * 1.1 else ("1:1 方屏" if abs(width - height) <= width * 0.1 else "16:9 横屏"),
+        "aspect_key": "portrait" if height > width * 1.1 else ("square" if abs(width - height) <= width * 0.1 else "landscape"),
         "fps": round(fps, 3),
         "total_frames_est": int(round(duration * fps)),
         "video_codec": v_stream.get("codec_name") or "unknown",
@@ -752,8 +1042,10 @@ def write_review_templates(out_dir: str, breakdown: dict):
             json.dump(answers, f, ensure_ascii=False, indent=2)
 
 
-def write_videomd_package(out_dir: str, breakdown: dict):
+def write_videomd_package(out_dir: str, breakdown: dict, lang: str = "zh-CN"):
     """Write the 4-layer progressive-disclosure VIDEO.md + video/*.md reel package."""
+    lang = normalize_lang(lang, "zh-CN")
+    ui = get_ui(lang)
     meta = breakdown["metadata"]
     audio = breakdown["audio"]
     shots = breakdown["shots"]
@@ -762,12 +1054,14 @@ def write_videomd_package(out_dir: str, breakdown: dict):
     made_mix = breakdown["made_mix"]
     readers = breakdown.get("readers", ["deterministic_probe"])
     fps = meta["fps"]
+    aspect_key = meta.get("aspect_key") or ("portrait" if meta["height"] > meta["width"] * 1.1 else ("square" if abs(meta["width"] - meta["height"]) <= meta["width"] * 0.1 else "landscape"))
+    aspect_lbl = ASPECT_LABELS_I18N.get(lang, ASPECT_LABELS_I18N["zh-CN"]).get(aspect_key, meta["aspect"])
 
     v_dir = os.path.join(out_dir, "video")
     v_shots_dir = os.path.join(v_dir, "shots")
     os.makedirs(v_shots_dir, exist_ok=True)
 
-    mix_str = " / ".join(f"{CLASS_LABELS_ZH.get(k, k)} {v:.0f}%" for k, v in made_mix.items())
+    mix_str = " / ".join(f"{get_class_label(k, lang)} {v:.0f}%" for k, v in made_mix.items())
     pending_cnt = sum(1 for sh in shots if sh["inferred"].get("needs_visual_review"))
     reviewed_ok = pending_cnt == 0
 
@@ -775,9 +1069,10 @@ def write_videomd_package(out_dir: str, breakdown: dict):
     root_lines = [
         "---",
         f"source_file: {meta['filename']}",
+        f"lang: {lang}",
         f"duration_sec: {meta['duration']}",
         f"resolution: {meta['width']}x{meta['height']}",
-        f"aspect: {meta['aspect']}",
+        f"aspect: {aspect_lbl}",
         f"fps: {meta['fps']}",
         f"shots_count: {len(shots)}",
         f"cuts_per_min: {breakdown['rhythm']['cuts_per_min']}",
@@ -789,45 +1084,45 @@ def write_videomd_package(out_dir: str, breakdown: dict):
         f"made_mix: {json.dumps(made_mix, ensure_ascii=False)}",
         "---",
         "",
-        f"# VIDEO.md — `{meta['filename']}` 逆向拆解与提示词反推拆片包",
+        f"# VIDEO.md — `{meta['filename']}` {ui['vm_title_suffix']}",
         "",
-        "## 一句话结论",
+        f"## {ui['vm_verdict']}",
         "",
-        f"- **制作占比（推断）**：{mix_str}（共 `{len(shots)}` 个镜头，`{meta['duration']}s`，`{meta['width']}×{meta['height']} @ {meta['fps']}fps`；"
-        + (f"待看图复核镜头 `{pending_cnt}` 个" if pending_cnt else "已完成多模态看图复核")
+        f"- **{ui['vm_mix']}**：{mix_str}（`{len(shots)}` {ui['shots_unit']}，`{meta['duration']}s`，`{meta['width']}×{meta['height']} @ {meta['fps']}fps`；"
+        + (f"{ui['status_warn']} `{pending_cnt}`" if pending_cnt else ui["status_ok"])
         + "）。",
-        f"- **声音与节奏**："
+        f"- **{ui['vm_sound']}**："
         + (
-            f"有声（平均 `{audio['mean_volume_db']} dB`，峰值 `{audio['max_volume_db']} dB`）"
-            + (f"，估算节拍约 `{audio['bpm_est']} BPM`（切镜卡点率 `{int((audio['beat_sync_ratio'] or 0)*100)}%`）" if audio.get("bpm_est") else "")
-            if audio["has_audio"] else "无音频轨"
+            f"{ui['sum_has_audio']} (`{audio['mean_volume_db']} dB`, max `{audio['max_volume_db']} dB`)"
+            + (f", BPM `{audio['bpm_est']}` (`{int((audio['beat_sync_ratio'] or 0)*100)}%`)" if audio.get("bpm_est") else "")
+            if audio["has_audio"] else ui["no_audio"]
         )
-        + f"，剪辑密度 `{breakdown['rhythm']['cuts_per_min']}` 刀/分钟。",
+        + f", `{breakdown['rhythm']['cuts_per_min']}` {ui['cuts_unit']}.",
     ]
 
     if story.get("summary"):
-        root_lines.append(f"- **内容梗概**：{story['summary']}")
+        root_lines.append(f"- **{ui['core_summary']}**{story['summary']}")
     if story.get("hook"):
-        root_lines.append(f"- **开头抓手（Hook）**：{story['hook']}")
+        root_lines.append(f"- **Hook**: {story['hook']}")
 
     root_lines.extend([
         "",
-        "## 拆片包文件地图（逐层读取，极省 Token）",
+        f"## {ui['vm_map']}",
         "",
-        "| 路径 | 约 Token | 内容 · 什么时候读 |",
+        "| Path | Tokens | Content |",
         "|---|---:|---|",
-        "| `report.html` | 浏览器 | 给人看的一体化可视化拆解与反推报告（含故事板、波形与复制提示词卡片） |",
-        "| `storyboard.jpg` | 看图 | 全片网格故事板 · **第一步必看**，建立整体画风与叙事印象 |",
-        "| `video/timeline.md` | ~1.5k | 一行一镜全片时间线（键名带 `~` 为推断，不带为画面客观可见） |",
-        "| `video/rhythm.md` | ~0.8k | 切点精确帧号 `@N`、每 0.5s 画面变化曲线、BPM 与卡点分析 · 写纯代码复刻必读 |",
-        "| `video/cast.md` | ~0.6k | 角色、场景、道具外观锁定表与视觉风格定调 · 反推一致性提示词必读 |",
-        "| `video/sound.md` | ~0.8k | 音轨指标、`audio.png` 波形、人声/BGM/音效来源核查与卡点映射 |",
-        "| `video/packaging.md` | ~0.6k | 字幕、花字、贴纸、画中画与常驻图层时间轴（与底片严格隔离） |",
-        "| `video/remake.md` | ~1.5k | 逐镜/合并生成单元反推提示词、纯代码规格、`intent.yaml` 换主体复刻方案 |",
-        "| `video/shots/001.md..` | 按需 | 单镜深度档案（三联图、证据、中英双语提示词与代码参数） |",
-        "| `review_tasks.json` | ~1k | 多模态 Agent 看图复核清单与 `review_answers.json` 答案写入模板 |",
+        "| `report.html` | Browser | Standalone interactive visual report (built-in live 6-language toggle) |",
+        "| `storyboard.jpg` | Vision | Full-video storyboard grid — inspect first |",
+        "| `video/timeline.md` | ~1.5k | One-line-per-shot timeline (`~` = inferred, plain = observed) |",
+        "| `video/rhythm.md` | ~0.8k | Exact `@frame` cut points, 0.5s motion curve, BPM & beat-sync |",
+        "| `video/cast.md` | ~0.6k | Locked visual style, characters, settings & real materials |",
+        "| `video/sound.md` | ~0.8k | Audio loudness, `audio.png` waveform, voice/BGM/SFX verification |",
+        "| `video/packaging.md` | ~0.6k | Subtitles, stickers, PiP & persistent overlays (isolated from base) |",
+        "| `video/remake.md` | ~1.5k | Per-shot reverse prompts, pure-code specs & `remake/mine.json` guide |",
+        "| `video/shots/001.md..` | On-demand | Per-shot deep dossier (3-frame strip, evidence, prompts & code spec) |",
+        "| `review_tasks.json` | ~1k | Multimodal visual review queue & `review_answers.json` template |",
         "",
-        "## 不确定点与核验提示",
+        f"## {ui['vm_uncertain']}",
         "",
     ])
     if pending_cnt > 0:
@@ -859,8 +1154,8 @@ def write_videomd_package(out_dir: str, breakdown: dict):
             seen_cell += f"（运镜：{rev['camera']}）"
         ov_cell = (rev.get("overlay_text") or "-").replace("|", "\\|")
         made_cell = f"`{inf['label']}` {int(inf['confidence']*100)}%"
-        route = _recommend_route(inf["label"])
-        flag = "⚠️待看图" if inf.get("needs_visual_review") else "OK"
+        route = _recommend_route(inf["label"], lang)
+        flag = f"⚠️ {ui['status_warn']}" if inf.get("needs_visual_review") else "OK"
         tl.append(
             f"| {sh['index']} | {fmt_ts(sh['start'])}–{fmt_ts(sh['end'])} (`@{sh['start_frame']}–@{sh['end_frame']}`) | {sh['duration']:.2f}s | {story_cell} | {seen_cell} | {ov_cell} | {made_cell} | {route} | {flag} |"
         )
@@ -959,14 +1254,15 @@ def write_videomd_package(out_dir: str, breakdown: dict):
         rev = sh.get("review") or {}
         m = sh["metrics"]
         hexes = ", ".join(m.get("dominant_hex", [])) or "-"
-        route = _recommend_route(inf["label"])
+        route = _recommend_route(inf["label"], lang)
+        cls_loc = get_class_label(inf["label"], lang)
 
-        default_code_spec = f"参考主色板 {hexes} 与精确帧号 @{sh['start_frame']}–@{sh['end_frame']} 按缓动曲线重建"
+        default_code_spec = f"Palette {hexes} | exact frames @{sh['start_frame']}–@{sh['end_frame']}"
         shot_block = [
             f"## Shot #{sh['index']:02d}（{fmt_ts(sh['start'])}–{fmt_ts(sh['end'])} / `@{sh['start_frame']}–@{sh['end_frame']}` / {sh['duration']:.2f}s）",
             "",
-            f"- **判定**：`{inf['label']}`（{inf['label_zh']}，置信度 `{int(inf['confidence']*100)}%`，次选 `{inf['runner_up']}`，判定来源 `{inf['decided_by']}`）",
-            f"- **推荐复刻路线**：{route}",
+            f"- **Class (`made~`)**: `{inf['label']}` ({cls_loc}, `{int(inf['confidence']*100)}%`, runner-up `{inf['runner_up']}`, by `{inf['decided_by']}`)",
+            f"- **{ui['route_lbl']}**{route}",
             f"- **参考帧**：三联图 `{sh['files']['strip']}` ｜ 首帧 `{sh['files']['first']}` ｜ 尾帧 `{sh['files']['last']}`",
             f"- **实测色板**：{hexes} ｜ 重复帧率 `{m['dup_frame_ratio']:.0%}` ｜ 平坦度 `{m['flat_block_ratio']:.0%}`",
             f"- **画面客观描述**：{rev.get('description') or '<待看图补全>'}",
@@ -986,24 +1282,15 @@ def write_videomd_package(out_dir: str, breakdown: dict):
         f.write("\n".join(rm_lines))
 
 
-def _recommend_route(label: str) -> str:
-    return {
-        "live_action": "按布光/机位清单实拍，或 AI 图生视频近似",
-        "ai_video": "反推首尾帧/多镜头生成单元调用视频模型",
-        "avatar": "情绪 TTS/克隆 + 数字人口型同步驱动",
-        "cg_3d": "Three.js / Blender / C4D，或 AI 首尾帧近似",
-        "code_render": "纯代码重建（Canvas 2D / Remotion / HyperFrames / Manim）",
-        "screen_capture": "真实软件/游戏界面重新录屏截图",
-        "still_motion": "本地 ffmpeg 静图缩放平移（zoompan）无损重建",
-        "static_hold": "单张静态底图定格 + 后期叠加层",
-        "anim_2d": "角色设定图 + Canvas2D/Spine/AE 或 AI 首尾帧",
-        "stop_motion": "固定机位约 12fps 实物逐帧拍摄（AI 仅可近似）",
-        "film_footage": "版权原片授权剪辑，或按同景别布光翻拍/AI 近似",
-    }.get(label, "待看图定路线")
+def _recommend_route(label: str, lang: str = "zh-CN") -> str:
+    table = ROUTE_LABELS_I18N.get(lang, ROUTE_LABELS_I18N["zh-CN"])
+    return table.get(label, get_ui(lang)["status_warn"])
 
 
-def write_html_report(out_dir: str, breakdown: dict):
-    """Generate a gorgeous standalone interactive HTML report (report.html) printable to PDF."""
+def write_html_report(out_dir: str, breakdown: dict, lang: str = "zh-CN"):
+    """Generate a gorgeous standalone interactive HTML report (report.html) with live 6-language toggle."""
+    lang = normalize_lang(lang, "zh-CN")
+    ui = get_ui(lang)
     meta = breakdown["metadata"]
     audio = breakdown["audio"]
     rhy = breakdown["rhythm"]
@@ -1011,6 +1298,8 @@ def write_html_report(out_dir: str, breakdown: dict):
     made_mix = breakdown["made_mix"]
     story = breakdown.get("story") or {}
     cast = breakdown.get("cast") or {}
+    aspect_key = meta.get("aspect_key") or ("portrait" if meta["height"] > meta["width"] * 1.1 else ("square" if abs(meta["width"] - meta["height"]) <= meta["width"] * 0.1 else "landscape"))
+    aspect_lbl = ASPECT_LABELS_I18N.get(lang, ASPECT_LABELS_I18N["zh-CN"]).get(aspect_key, meta["aspect"])
 
     palette = {
         "ai_video": "#a855f7",
@@ -1030,9 +1319,14 @@ def write_html_report(out_dir: str, breakdown: dict):
     mix_legend = []
     for k, pct in made_mix.items():
         col = palette.get(k, "#94a3b8")
-        zh = CLASS_LABELS_ZH.get(k, k)
-        mix_bars.append(f'<div style="width:{pct}%;background:{col}" title="{zh} {pct}%"></div>')
-        mix_legend.append(f'<span class="leg"><i style="background:{col}"></i>{zh} <b>{pct:.0f}%</b></span>')
+        clbl = get_class_label(k, lang)
+        mix_bars.append(f'<div style="width:{pct}%;background:{col}" data-class-title="{k}" data-pct="{pct:.0f}" title="{clbl} {pct:.0f}%"></div>')
+        mix_legend.append(f'<span class="leg"><i style="background:{col}"></i><span data-class="{k}">{clbl}</span> <b>{pct:.0f}%</b></span>')
+
+    lang_buttons = "".join(
+        f'<button type="button" class="lbtn{" active" if code == lang else ""}" data-set-lang="{code}">{LANG_DISPLAY[code]}</button>'
+        for code in SUPPORTED_LANGS
+    )
 
     shot_cards = []
     for sh in shots:
@@ -1041,18 +1335,21 @@ def write_html_report(out_dir: str, breakdown: dict):
         m = sh["metrics"]
         col = palette.get(inf["label"], "#38bdf8")
         badge_cls = "warn" if inf.get("needs_visual_review") else "ok"
-        badge_txt = "待看图复核" if inf.get("needs_visual_review") else "已复核"
+        badge_key = "status_warn" if inf.get("needs_visual_review") else "status_ok"
+        badge_txt = ui[badge_key]
+        clbl = get_class_label(inf["label"], lang)
+        conf_pct = int(inf["confidence"] * 100)
         swatches = "".join(
             f'<span class="sw" style="background:{hx}" title="{hx}"></span>'
             for hx in m.get("dominant_hex", [])[:5]
         )
         ev_text = html_lib.escape(rev.get("evidence") or "；".join(inf["evidence"]))
-        desc_text = html_lib.escape(rev.get("description") or "（待多模态 Agent 看图补充画面描述与运镜）")
-        img_p = html_lib.escape(rev.get("image_prompt") or "待看图反推首帧静态图提示词")
-        vid_p = html_lib.escape(rev.get("video_prompt") or "待看图反推中文动态视频提示词")
-        vid_en = html_lib.escape(rev.get("video_prompt_en") or "Pending English video prompt")
+        desc_text = html_lib.escape(rev.get("description") or f"({ui['status_warn']})")
+        img_p = html_lib.escape(rev.get("image_prompt") or f"<{ui['box_img']}>")
+        vid_p = html_lib.escape(rev.get("video_prompt") or f"<{ui['box_vid']}>")
+        vid_en = html_lib.escape(rev.get("video_prompt_en") or "<Pending English video prompt>")
         code_p = html_lib.escape(
-            rev.get("code_spec") or f"帧号 @{sh['start_frame']}–@{sh['end_frame']}，主色板 {', '.join(m.get('dominant_hex', []))}"
+            rev.get("code_spec") or f"@{sh['start_frame']}–@{sh['end_frame']} | {', '.join(m.get('dominant_hex', []))}"
         )
 
         shot_cards.append(f"""
@@ -1063,46 +1360,69 @@ def write_html_report(out_dir: str, breakdown: dict):
               <span class="shot-time">{fmt_ts(sh['start'])} – {fmt_ts(sh['end'])} ({sh['duration']:.2f}s · @{sh['start_frame']}–@{sh['end_frame']})</span>
             </div>
             <div class="badges">
-              <span class="tag" style="background:{col}22;border:1px solid {col};color:{col}">{inf['label_zh']} · {int(inf['confidence']*100)}%</span>
-              <span class="tag {badge_cls}">{badge_txt}</span>
+              <span class="tag" style="background:{col}22;border:1px solid {col};color:{col}"><span data-class="{inf['label']}">{clbl}</span> · {conf_pct}%</span>
+              <span class="tag {badge_cls}" data-i18n="{badge_key}">{badge_txt}</span>
             </div>
           </div>
           <img class="strip" src="{html_lib.escape(sh['files']['strip'])}" alt="Shot {sh['index']} contact strip" loading="lazy" />
           <div class="shot-meta">
-            <span><b>复刻路线：</b>{html_lib.escape(_recommend_route(inf['label']))}</span>
-            <span><b>色板：</b>{swatches}</span>
-            <span><b>重复帧：</b>{m['dup_frame_ratio']:.0%} · <b>平坦度：</b>{m['flat_block_ratio']:.0%}</span>
+            <span><b data-i18n="route_lbl">{ui['route_lbl']}</b><span data-route="{inf['label']}">{html_lib.escape(_recommend_route(inf['label'], lang))}</span></span>
+            <span><b data-i18n="palette_lbl">{ui['palette_lbl']}</b>{swatches}</span>
+            <span><b data-i18n="dup_lbl">{ui['dup_lbl']}</b>{m['dup_frame_ratio']:.0%} · <b data-i18n="flat_lbl">{ui['flat_lbl']}</b>{m['flat_block_ratio']:.0%}</span>
           </div>
-          <p class="desc"><b>画面所见：</b>{desc_text}</p>
-          <p class="ev"><b>证据线索：</b>{ev_text}</p>
+          <p class="desc"><b data-i18n="seen_lbl">{ui['seen_lbl']}</b>{desc_text}</p>
+          <p class="ev"><b data-i18n="ev_lbl">{ui['ev_lbl']}</b>{ev_text}</p>
           <div class="prompts-grid">
-            <div class="pbox"><label>首帧图提示词 (Image Prompt)</label><pre>{img_p}</pre></div>
-            <div class="pbox"><label>动态视频提示词 (Video Prompt)</label><pre>{vid_p}</pre></div>
-            <div class="pbox"><label>English Video Prompt</label><pre>{vid_en}</pre></div>
-            <div class="pbox"><label>纯代码复刻规格 (Code Spec)</label><pre>{code_p}</pre></div>
+            <div class="pbox"><label data-i18n="box_img">{ui['box_img']}</label><pre>{img_p}</pre></div>
+            <div class="pbox"><label data-i18n="box_vid">{ui['box_vid']}</label><pre>{vid_p}</pre></div>
+            <div class="pbox"><label data-i18n="box_en">{ui['box_en']}</label><pre>{vid_en}</pre></div>
+            <div class="pbox"><label data-i18n="box_code">{ui['box_code']}</label><pre>{code_p}</pre></div>
           </div>
         </article>""")
 
     audio_block = (
         f'<img class="wave" src="{html_lib.escape(audio["audio_png"])}" alt="Audio waveform with cut lines" />'
-        if audio.get("audio_png") else '<p class="muted">无音频轨或未生成波形图</p>'
+        if audio.get("audio_png") else f'<p class="muted" data-i18n="no_audio">{ui["no_audio"]}</p>'
     )
-    summary_html = html_lib.escape(story.get("summary") or "请运行多模态看图复核并将结果写入 review_answers.json，随后执行 apply-review 自动更新本报告。")
-    style_html = html_lib.escape(cast.get("visual_style") or "待看图定调")
+    has_custom_summary = bool(story.get("summary"))
+    summary_html = html_lib.escape(story.get("summary") or ui["default_summary"])
+    summary_attr = "" if has_custom_summary else ' data-i18n="default_summary"'
+    has_custom_style = bool(cast.get("visual_style"))
+    style_html = html_lib.escape(cast.get("visual_style") or ui["default_style"])
+    style_attr = "" if has_custom_style else ' data-i18n="default_style"'
+    vol_html = (
+        f"{audio['mean_volume_db']} dB"
+        if audio["mean_volume_db"] is not None
+        else f'<span data-i18n="no_audio">{ui["no_audio"]}</span>'
+    )
+    bpm_sync_str = str(int(audio["beat_sync_ratio"] * 100)) + "%" if audio.get("beat_sync_ratio") is not None else "-"
+    i18n_bundle = json.dumps({
+        "initial": lang,
+        "filename": meta["filename"],
+        "ui": UI_I18N,
+        "classes": CLASS_LABELS_I18N,
+        "routes": ROUTE_LABELS_I18N,
+        "aspects": ASPECT_LABELS_I18N,
+    }, ensure_ascii=False).replace("</", "<\\/")
 
     page = f"""<!doctype html>
-<html lang="zh-CN">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>视频逆向拆解与提示词反推报告 — {html_lib.escape(meta['filename'])}</title>
+<title>{html_lib.escape(ui['report_title'])} — {html_lib.escape(meta['filename'])}</title>
 <style>
   :root {{ --bg:#070c16; --card:#0f172a; --line:#1e293b; --txt:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; }}
   * {{ box-sizing:border-box; }}
   body {{ margin:0; padding:28px; background:var(--bg); color:var(--txt); font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif; }}
   .wrap {{ max-width:1240px; margin:0 auto; }}
   header {{ background:linear-gradient(135deg,#0f172a,#172554); border:1px solid #1e3a8a; border-radius:16px; padding:24px 28px; margin-bottom:22px; }}
-  h1 {{ margin:0 0 8px; font-size:24px; color:#f8fafc; }}
+  .head-top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:6px; }}
+  h1 {{ margin:0; font-size:24px; color:#f8fafc; }}
+  .lang-bar {{ display:inline-flex; flex-wrap:wrap; gap:4px; background:#070c16aa; border:1px solid #1e3a8a; border-radius:999px; padding:4px; }}
+  .lbtn {{ border:0; background:transparent; color:#cbd5e1; padding:4px 10px; border-radius:999px; cursor:pointer; font:12px/1.3 inherit; transition:all .15s; }}
+  .lbtn:hover {{ background:#1e293b; color:#fff; }}
+  .lbtn.active {{ background:var(--accent); color:#04111f; font-weight:700; }}
   .sub {{ color:#bae6fd; margin:0 0 16px; }}
   .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:16px 0; }}
   .kpi {{ background:#0b1222; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }}
@@ -1131,43 +1451,85 @@ def write_html_report(out_dir: str, breakdown: dict):
   .pbox label {{ display:block; font-size:11.5px; color:var(--accent); font-weight:600; margin-bottom:5px; }}
   .pbox pre {{ margin:0; white-space:pre-wrap; word-break:break-word; font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; color:#e2e8f0; }}
   .muted {{ color:var(--muted); }}
-  @media print {{ body {{ background:#fff; color:#111; }} section,.shot-card,header,.kpi,.pbox {{ background:#fff; border-color:#ddd; color:#111; }} .pbox pre {{ color:#111; }} }}
+  @media print {{ .lang-bar {{ display:none !important; }} body {{ background:#fff; color:#111; }} section,.shot-card,header,.kpi,.pbox {{ background:#fff; border-color:#ddd; color:#111; }} .pbox pre {{ color:#111; }} }}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>视频逆向拆解与提示词反推报告</h1>
-    <p class="sub">文件：<code>{html_lib.escape(meta['filename'])}</code> ｜ 生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M')} ｜ 风格定调：{style_html}</p>
+    <div class="head-top">
+      <h1 data-i18n="report_title">{html_lib.escape(ui['report_title'])}</h1>
+      <nav class="lang-bar" aria-label="Language switcher">{lang_buttons}</nav>
+    </div>
+    <p class="sub"><span data-i18n="file_lbl">{ui['file_lbl']}</span><code>{html_lib.escape(meta['filename'])}</code> ｜ <span data-i18n="gen_lbl">{ui['gen_lbl']}</span>{datetime.now().strftime('%Y-%m-%d %H:%M')} ｜ <span data-i18n="style_lbl">{ui['style_lbl']}</span><span{style_attr}>{style_html}</span></p>
     <div class="mix-bar">{''.join(mix_bars)}</div>
     <div>{''.join(mix_legend)}</div>
     <div class="kpis">
-      <div class="kpi"><small>分辨率 / 画幅</small><b>{meta['width']}×{meta['height']} ({meta['aspect']})</b></div>
-      <div class="kpi"><small>帧率 / 总帧数</small><b>{meta['fps']} fps ({meta['total_frames_est']})</b></div>
-      <div class="kpi"><small>时长 / 镜头数</small><b>{meta['duration']}s · {len(shots)} 镜</b></div>
-      <div class="kpi"><small>剪辑节奏</small><b>{rhy['cuts_per_min']} 刀/分</b></div>
-      <div class="kpi"><small>估算 BPM / 卡点</small><b>{audio.get('bpm_est') or '-'} BPM ({str(int(audio['beat_sync_ratio']*100))+'%' if audio.get('beat_sync_ratio') is not None else '-'})</b></div>
-      <div class="kpi"><small>音轨响度</small><b>{str(audio['mean_volume_db'])+' dB' if audio['mean_volume_db'] is not None else '无声'}</b></div>
+      <div class="kpi"><small data-i18n="kpi_res">{ui['kpi_res']}</small><b>{meta['width']}×{meta['height']} (<span data-aspect="{aspect_key}">{aspect_lbl}</span>)</b></div>
+      <div class="kpi"><small data-i18n="kpi_fps">{ui['kpi_fps']}</small><b>{meta['fps']} fps ({meta['total_frames_est']})</b></div>
+      <div class="kpi"><small data-i18n="kpi_dur">{ui['kpi_dur']}</small><b>{meta['duration']}s · {len(shots)} <span data-i18n="shots_unit">{ui['shots_unit']}</span></b></div>
+      <div class="kpi"><small data-i18n="kpi_pace">{ui['kpi_pace']}</small><b>{rhy['cuts_per_min']} <span data-i18n="cuts_unit">{ui['cuts_unit']}</span></b></div>
+      <div class="kpi"><small data-i18n="kpi_bpm">{ui['kpi_bpm']}</small><b>{audio.get('bpm_est') or '-'} BPM ({bpm_sync_str})</b></div>
+      <div class="kpi"><small data-i18n="kpi_vol">{ui['kpi_vol']}</small><b>{vol_html}</b></div>
     </div>
-    <p style="margin:8px 0 0;color:#e2e8f0"><b>核心梗概：</b>{summary_html}</p>
+    <p style="margin:8px 0 0;color:#e2e8f0"><b data-i18n="core_summary">{ui['core_summary']}</b><span{summary_attr}>{summary_html}</span></p>
   </header>
 
   <section>
-    <h2>全片故事板总览（Storyboard）</h2>
+    <h2 data-i18n="sec_storyboard">{ui['sec_storyboard']}</h2>
     <img class="board" src="storyboard.jpg" alt="Full storyboard overview" />
   </section>
 
   <section>
-    <h2>音轨波形与切镜卡点时间轴（红线 = 镜头切点）</h2>
+    <h2 data-i18n="sec_audio">{ui['sec_audio']}</h2>
     {audio_block}
-    <p class="muted" style="margin:10px 0 0">声音线索：{html_lib.escape(audio.get('voice_activity_hint') or '-')} ｜ 静音停顿：{len(audio['silences'])} 处 ｜ 0.5s 画面变化曲线：<code>{html_lib.escape(rhy['motion_curve'] or '-')}</code></p>
+    <p class="muted" style="margin:10px 0 0"><span data-i18n="audio_hint_lbl">{ui['audio_hint_lbl']}</span>{html_lib.escape(audio.get('voice_activity_hint') or '-')} ｜ <span data-i18n="silences_lbl">{ui['silences_lbl']}</span>{len(audio['silences'])} ｜ <span data-i18n="motion_lbl">{ui['motion_lbl']}</span><code>{html_lib.escape(rhy['motion_curve'] or '-')}</code></p>
   </section>
 
   <section>
-    <h2>逐镜拆解、视觉证据与反推提示词（共 {len(shots)} 镜）</h2>
+    <h2><span data-i18n="sec_shots">{ui['sec_shots']}</span> ({len(shots)})</h2>
     {''.join(shot_cards)}
   </section>
 </div>
+<script>
+(function() {{
+  var DATA = {i18n_bundle};
+  function applyLang(lang) {{
+    if (!DATA.ui[lang]) lang = "zh-CN";
+    var ui = DATA.ui[lang], cls = DATA.classes[lang] || {{}}, rts = DATA.routes[lang] || {{}}, asp = DATA.aspects[lang] || {{}};
+    document.documentElement.lang = lang;
+    document.title = ui.report_title + " — " + DATA.filename;
+    document.querySelectorAll("[data-i18n]").forEach(function(el) {{
+      var k = el.getAttribute("data-i18n");
+      if (ui[k] !== undefined) el.textContent = ui[k];
+    }});
+    document.querySelectorAll("[data-class]").forEach(function(el) {{
+      var k = el.getAttribute("data-class");
+      if (cls[k]) el.textContent = cls[k];
+    }});
+    document.querySelectorAll("[data-class-title]").forEach(function(el) {{
+      var k = el.getAttribute("data-class-title"), pct = el.getAttribute("data-pct");
+      if (cls[k]) el.title = cls[k] + " " + pct + "%";
+    }});
+    document.querySelectorAll("[data-route]").forEach(function(el) {{
+      var k = el.getAttribute("data-route");
+      if (rts[k]) el.textContent = rts[k];
+    }});
+    document.querySelectorAll("[data-aspect]").forEach(function(el) {{
+      var k = el.getAttribute("data-aspect");
+      if (asp[k]) el.textContent = asp[k];
+    }});
+    document.querySelectorAll(".lbtn").forEach(function(b) {{
+      b.classList.toggle("active", b.getAttribute("data-set-lang") === lang);
+    }});
+    try {{ localStorage.setItem("vcs_report_lang", lang); }} catch (e) {{}}
+  }}
+  document.querySelectorAll(".lbtn").forEach(function(btn) {{
+    btn.addEventListener("click", function() {{ applyLang(btn.getAttribute("data-set-lang")); }});
+  }});
+  applyLang(DATA.initial);
+}})();
+</script>
 </body>
 </html>"""
 
@@ -1223,8 +1585,10 @@ def cmd_decompose(args):
         "motion_curve": motion_curve,
     }
 
+    lang = normalize_lang(getattr(args, "lang", None), get_default_lang())
     breakdown = {
-        "schema_version": "2.0",
+        "schema_version": "2.1",
+        "lang": lang,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "metadata": meta,
         "audio": audio,
@@ -1244,15 +1608,16 @@ def cmd_decompose(args):
         json.dump({"metadata": meta, "audio": audio, "rhythm": rhythm, "shots": enriched_shots}, f, ensure_ascii=False, indent=2)
 
     write_review_templates(args.output, breakdown)
-    write_videomd_package(args.output, breakdown)
-    write_html_report(args.output, breakdown)
+    write_videomd_package(args.output, breakdown, lang=lang)
+    write_html_report(args.output, breakdown, lang=lang)
 
-    print(f"视频逆向拆解完成！输出目录：{os.path.abspath(args.output)}")
-    print(f"  - 规格: {meta['width']}×{meta['height']} ({meta['aspect']}) @ {meta['fps']}fps, {meta['duration']}s")
-    print(f"  - 切镜: 共 {len(enriched_shots)} 镜（{rhythm['cuts_per_min']} 刀/分），估算 BPM: {audio.get('bpm_est') or '无明显节拍'}")
-    print(f"  - 拆片包: VIDEO.md + video/{{timeline,rhythm,sound,cast,packaging,remake}}.md + video/shots/")
-    print(f"  - 可视化: storyboard.jpg + audio.png + shots/shot_XXX.jpg + report.html")
-    print(f"  - 下一步: 请看图核验并填写 review_answers.json，再执行 `apply-review {args.output} --by agent`")
+    ui = get_ui(lang)
+    print(f"[{lang}] {ui['report_title']} -> {os.path.abspath(args.output)}")
+    print(f"  - Spec: {meta['width']}x{meta['height']} ({meta['aspect']}) @ {meta['fps']}fps, {meta['duration']}s")
+    print(f"  - Shots: {len(enriched_shots)} ({rhythm['cuts_per_min']} {ui['cuts_unit']}), BPM: {audio.get('bpm_est') or '-'}")
+    print(f"  - Reel: VIDEO.md + video/{{timeline,rhythm,sound,cast,packaging,remake}}.md + video/shots/")
+    print(f"  - Visuals: storyboard.jpg + audio.png + shots/shot_XXX.jpg + report.html (6-lang toggle)")
+    print(f"  - Next: review images -> review_answers.json -> `apply-review {args.output} --by agent --lang {lang}`")
 
 
 def cmd_apply_review(args):
@@ -1317,14 +1682,16 @@ def cmd_apply_review(args):
                 if old_lbl != top_lbl:
                     changed.append(f"#{sh['index']:02d}: {old_lbl} -> {top_lbl} ({int(top_p*100)}%)")
 
+    lang = normalize_lang(getattr(args, "lang", None), breakdown.get("lang") or get_default_lang())
+    breakdown["lang"] = lang
     breakdown["made_mix"] = compute_made_mix(breakdown["shots"], meta["duration"])
     with open(bd_path, "w", encoding="utf-8") as f:
         json.dump(breakdown, f, ensure_ascii=False, indent=2)
 
-    write_videomd_package(args.out_dir, breakdown)
-    write_html_report(args.out_dir, breakdown)
-    print(f"已融合 {reviewer} 的看图复核结果并重写 VIDEO.md、video/*.md 与 report.html！")
-    print(f"  - 改判镜头数: {len(changed)}")
+    write_videomd_package(args.out_dir, breakdown, lang=lang)
+    write_html_report(args.out_dir, breakdown, lang=lang)
+    print(f"[{lang}] Applied visual review ({reviewer}) -> VIDEO.md, video/*.md & report.html updated!")
+    print(f"  - Reclassified shots: {len(changed)}")
     for c in changed:
         print(f"    * {c}")
 
@@ -1332,23 +1699,28 @@ def cmd_apply_review(args):
 def cmd_summary(args):
     bd_path = os.path.join(args.out_dir, "breakdown.json") if os.path.isdir(args.out_dir) else args.out_dir
     if not os.path.exists(bd_path):
-        print(f"错误：找不到 {bd_path}", file=sys.stderr)
+        print(f"Error: missing {bd_path}", file=sys.stderr)
         sys.exit(1)
     b = json.load(open(bd_path, encoding="utf-8"))
+    lang = normalize_lang(getattr(args, "lang", None), b.get("lang") or get_default_lang())
+    ui = get_ui(lang)
     m = b["metadata"]
     a = b["audio"]
     r = b["rhythm"]
-    mix = " / ".join(f"{CLASS_LABELS_ZH.get(k,k)} {v:.0f}%" for k, v in b["made_mix"].items())
+    aspect_key = m.get("aspect_key") or ("portrait" if m["height"] > m["width"] * 1.1 else ("square" if abs(m["width"] - m["height"]) <= m["width"] * 0.1 else "landscape"))
+    aspect_lbl = ASPECT_LABELS_I18N.get(lang, ASPECT_LABELS_I18N["zh-CN"]).get(aspect_key, m["aspect"])
+    mix = " / ".join(f"{get_class_label(k, lang)} {v:.0f}%" for k, v in b["made_mix"].items())
     flagged = [sh["index"] for sh in b["shots"] if sh["inferred"].get("needs_visual_review")]
-    print(f"文件: {m['filename']} | {m['width']}x{m['height']} ({m['aspect']}) @ {m['fps']}fps | {m['duration']}s | {len(b['shots'])} 镜 ({r['cuts_per_min']} 刀/分)")
-    print(f"制作占比~: {mix}")
-    print(f"声音: {'有声' if a['has_audio'] else '无声'} | 平均 {a['mean_volume_db']} dB | 估算 BPM: {a.get('bpm_est') or '-'} | 卡点率: {a.get('beat_sync_ratio')}")
-    print(f"复核状态: readers={b.get('readers')} | 待看图复核镜头={flagged}")
-    print("逐镜速览:")
+    print(f"{ui['sum_file']}: {m['filename']} | {m['width']}x{m['height']} ({aspect_lbl}) @ {m['fps']}fps | {m['duration']}s | {len(b['shots'])} {ui['shots_unit']} ({r['cuts_per_min']} {ui['cuts_unit']}) [lang={lang}]")
+    print(f"{ui['sum_mix']}: {mix}")
+    print(f"{ui['sum_audio']}: {ui['sum_has_audio'] if a['has_audio'] else ui['no_audio']} | mean {a['mean_volume_db']} dB | BPM: {a.get('bpm_est') or '-'} | sync: {a.get('beat_sync_ratio')}")
+    print(f"{ui['sum_review']}: readers={b.get('readers')} | pending={flagged}")
+    print(f"{ui['sum_shots']}:")
     for sh in b["shots"]:
         inf = sh["inferred"]
         rev = sh.get("review") or {}
-        print(f"  #{sh['index']:02d} [{fmt_ts(sh['start'])}–{fmt_ts(sh['end'])} @{sh['start_frame']}] {inf['label']}({int(inf['confidence']*100)}%) | {rev.get('description') or inf['evidence'][0]}")
+        clbl = get_class_label(inf["label"], lang)
+        print(f"  #{sh['index']:02d} [{fmt_ts(sh['start'])}–{fmt_ts(sh['end'])} @{sh['start_frame']}] {inf['label']}({clbl} {int(inf['confidence']*100)}%) | {rev.get('description') or inf['evidence'][0]}")
 
 
 def cmd_moments(args):
@@ -1473,18 +1845,19 @@ def cmd_pdf(args):
 def cmd_memory(args):
     os.makedirs(MEMORY_DIR, exist_ok=True)
     mem = json.load(open(MEMORY_FILE, encoding="utf-8")) if os.path.exists(MEMORY_FILE) else {
-        "prefs": {"lang": "zh", "default_model": "seedance-2.5"},
+        "prefs": {"lang": "zh-CN", "default_model": "seedance-2.5"},
         "corrections": [],
     }
     if args.action == "show":
         print(json.dumps(mem, ensure_ascii=False, indent=2))
     elif args.action == "set":
         if not args.key or args.value is None:
-            print("用法: memory set <key> <value>", file=sys.stderr)
+            print("Usage: memory set <key> <value> (e.g. memory set lang zh-CN|zh-TW|en|es|ru|ja)", file=sys.stderr)
             sys.exit(1)
-        mem.setdefault("prefs", {})[args.key] = args.value
+        val = normalize_lang(args.value, args.value) if args.key == "lang" else args.value
+        mem.setdefault("prefs", {})[args.key] = val
         json.dump(mem, open(MEMORY_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-        print(f"已记住偏好：{args.key} = {args.value}")
+        print(f"Saved preference: {args.key} = {val}")
     elif args.action == "correct":
         if not args.key or args.value is None:
             print("用法: memory correct <原误判类> <正确类> [--note 原因]", file=sys.stderr)
@@ -1506,6 +1879,7 @@ def build_parser():
     pd = sub.add_parser("decompose", help="全量拆解视频：切镜、像素/帧率取证、音频波形与 BPM、4层 VIDEO.md 与 report.html")
     pd.add_argument("video", help="输入参考视频路径")
     pd.add_argument("-o", "--output", default="out/video_reverse", help="输出目录")
+    pd.add_argument("--lang", default=None, help="输出语言: zh-CN | zh-TW | en | es | ru | ja（默认读取 memory.json 或 zh-CN）")
     pd.add_argument("--scene-threshold", type=float, default=0.30, help="切镜阈值（0.15–0.45，默认 0.30）")
     pd.add_argument("--min-shot", type=float, default=0.35, help="最短镜头秒数（默认 0.35）")
     pd.add_argument("--tiles-start", type=float, default=None)
@@ -1514,10 +1888,12 @@ def build_parser():
 
     ps = sub.add_parser("summary", help="打印拆片目录的精简摘要（省 Token）")
     ps.add_argument("out_dir", help="拆解输出目录或 breakdown.json 路径")
+    ps.add_argument("--lang", default=None, help="摘要语言: zh-CN | zh-TW | en | es | ru | ja")
 
     pa = sub.add_parser("apply-review", help="将看图复核结果 review_answers.json 融合写回 VIDEO.md 与 report.html")
     pa.add_argument("out_dir", help="拆解输出目录")
     pa.add_argument("--by", default="agent", help="复核者标识（默认 agent）")
+    pa.add_argument("--lang", default=None, help="报告输出语言: zh-CN | zh-TW | en | es | ru | ja")
 
     pm = sub.add_parser("moments", help="提取特殊时刻（魔术/反转/高潮/穿帮）逐帧图解与慢放短片")
     pm.add_argument("video", help="输入参考视频路径")
