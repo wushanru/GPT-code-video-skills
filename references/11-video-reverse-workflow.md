@@ -1,6 +1,6 @@
 # 视频逆向拆解与提示词反推主流程（内置零依赖引擎规范）
 
-> 本手册定义本技能包内置的**端到端视频逆向工程与提示词反推工作流**，完全依托内置零依赖脚本 [reverse_video_probe.py](../scripts/reverse_video_probe.py)（仅需系统 `python3` + `ffmpeg`/`ffprobe`）与多模态 Agent 视觉复核协同完成，在 **GPT、Claude、Gemini、Muse、豆包、千问、MiniMax** 全平台均可直接落地，无需安装任何外部逆向 CLI。
+> 本手册定义本技能包内置的**端到端视频逆向工程与提示词反推工作流**，完全依托内置零依赖脚本 [reverse_video_probe.py](../scripts/reverse_video_probe.py)（仅需系统 `python3` + `ffmpeg`/`ffprobe`）与多模态 Agent 视觉复核协同完成，在 **GPT、Claude、Gemini、Muse、豆包工作、千问、MiniMax、Kimi** 全平台均可直接落地，无需安装任何外部逆向 CLI。
 
 ---
 

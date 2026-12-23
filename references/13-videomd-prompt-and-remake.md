@@ -54,7 +54,7 @@ out/<video_name>/
 
 ### 2. 纯代码动画 / MG 动效反推提示词（`code_spec` — 直连本技能包模式 C）
 
-对于 `code_render`、`anim_2d`、数据可视化、粒子与 UI 动效镜头，反推时不要写模糊的「科技感发光动画」，而是反推出**可直接交给 GPT / Claude / Gemini / Muse / 豆包 / 千问 / MiniMax 写代码还原的精确规格**：
+对于 `code_render`、`anim_2d`、数据可视化、粒子与 UI 动效镜头，反推时不要写模糊的「科技感发光动画」，而是反推出**可直接交给 GPT / Claude / Gemini / Muse / 豆包工作 / 千问 / MiniMax / Kimi 写代码还原的精确规格**：
 
 1. **精确帧号时间轴（`video/rhythm.md`）**：按原片帧率记录每个切点、转场类型与动作关键帧（`动作起手 / 到位 / 停留 / 退场`），**严格使用 `@帧号`** 而非四舍五入的秒数，中间交由缓动函数（`easeOutExpo` / `spring` / `cubic-bezier`）。
 2. **版式、实测色板与层级**：直接复用 `video/rhythm.md` 自动提取的 **主色板 Hex**，配合 `shots/shot_XXX.jpg` 逐元素说明含义与入场轨迹（例：`元素1–4：圆角深色卡片，间隔 0.12s 从下往上弹性滑入 + 透明度 0→1`）。
