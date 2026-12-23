@@ -1,8 +1,17 @@
 # GPT代码生成视频技能包
 
-> **GPT、Claude、Gemini、Muse、豆包、千问、MiniMax 全平台都适用！**  
+<p align="center">
+  <strong>简体中文</strong> ·
+  <a href="./i18n/README.zh-TW.md">繁體中文</a> ·
+  <a href="./i18n/README.en.md">English</a> ·
+  <a href="./i18n/README.es.md">Español</a> ·
+  <a href="./i18n/README.ru.md">Русский</a> ·
+  <a href="./i18n/README.ja.md">日本語</a>
+</p>
+
+> **GPT、Claude、Gemini、Muse、豆包工作、千问、MiniMax、Kimi 全平台都适用！**  
 > 一站式 **AI 编程做视频、视频逆向拆解与提示词反推、高保真严格视频复刻与纯代码动画导演 Agent Skill** —— 内置**零依赖视频逆向拆解、可视化网页/PDF 报告、特殊时刻慢放与本地复刻组装引擎**、**四层 `VIDEO.md` 拆片包规范**、**高保真严格视频复刻准则与双语提示词工程**、**全量 662 个开源 AI 视频技能与 10 大官方分类手册**、**16 项端到端实测基准**以及**纯代码自主出片导演 SOP**。  
-> 完整兼容 **GPT（Codex / ChatGPT）**、**Claude（Claude Code / Claude Desktop）**、**Gemini（Antigravity / Gemini CLI）**、**Muse**、**豆包**、**千问（Qwen）**、**MiniMax** 以及 Cursor / Windsurf 等国内外主流 AI 模型与编程助手。
+> 完整兼容 **GPT（Codex / ChatGPT）**、**Claude（Claude Code / Claude Desktop）**、**Gemini（Antigravity / Gemini CLI）**、**Muse**、**豆包工作**、**千问（Qwen）**、**MiniMax**、**Kimi** 以及 Cursor / Windsurf 等国内外主流 AI 模型与编程助手。
 
 ---
 
@@ -16,7 +25,7 @@
    - **完整 11 类画面判定与多模态融合复核**：内置 11 类底层画面分类法（实拍 / 影视片段 / AI 视频 / 数字人 / 3D / 2D 动画 / 定格 / 代码渲染 / 录屏 / 静图推拉 / 静帧）、7 类实拍 AI 二次加工检测、12 组易混画面对照、10 类转场及声音来源判别；支持 `apply-review` 将 Agent 看图判断与硬证据自动融合并刷新全套报告。
    - **直接反推三类高可用视频提示词**：
      - **AI 文生图 / 图生视频 Prompt**（`image_prompt` + 中英双语 `video_prompt`，带角色/场景 `cast` 锁定、多镜头合并生成单元、首帧精简运动描写与包装层隔离）；
-     - **纯代码动画复刻规格**（精确到原片 `@帧号` 的节奏表、自动提取的主色板 Hex、每 0.5s 画面变化曲线与缓动规格，可直接交由 GPT / Claude / Gemini / Muse / 豆包 / 千问 / MiniMax 写 Canvas / Remotion / HyperFrames 代码还原）；
+     - **纯代码动画复刻规格**（精确到原片 `@帧号` 的节奏表、自动提取的主色板 Hex、每 0.5s 画面变化曲线与缓动规格，可直接交由 GPT / Claude / Gemini / Muse / 豆包工作 / 千问 / MiniMax / Kimi 写 Canvas / Remotion / HyperFrames 代码还原）；
      - **换主体二创改编模板**（`intent.yaml` + `adapt` 物理动作合理性校验，换产品/换主角不穿帮）。
    - **特殊时刻抓帧慢放 + 本地时间线复刻组装 + 长期偏好记忆**：内置 `moments` 子命令（魔术/反转/高光/穿帮一键出逐帧大格图解 + `0.25x` 慢放揭秘短片）、`remake` 子命令（自动本地重建静图推拉镜头并按 `remake/mine.json` 拼回原时间线与音轨）以及 `memory` 长期偏好与纠错记忆。
 2. **高保真严格视频复刻准则与双语提示词工程**
@@ -91,7 +100,13 @@
 
 ```text
 .
-├── README.md                                     # 项目说明、10大分类、逆向反推能力与安装指引
+├── README.md                                     # 项目说明（简体中文主入口，顶部支持 6 语言一键切换）
+├── i18n/                                         # 多语言文档（繁體中文 / English / Español / Русский / 日本語）
+│   ├── README.zh-TW.md
+│   ├── README.en.md
+│   ├── README.es.md
+│   ├── README.ru.md
+│   └── README.ja.md
 ├── SKILL.md                                      # Agent Skill 主指令文件（三大模式路由与完整 SOP）
 ├── LICENSE                                       # MIT 开源许可
 ├── NOTICE                                        # 第三方开源数据与方法论归属声明
@@ -123,9 +138,9 @@
 
 ## 快速安装与使用
 
-### 1. 安装为本地 AI Agent Skill（GPT / Claude / Gemini / Muse / 豆包 / 千问 / MiniMax 通用）
+### 1. 安装为本地 AI Agent Skill（GPT / Claude / Gemini / Muse / 豆包工作 / 千问 / MiniMax / Kimi 通用）
 
-本技能包采用标准 `SKILL.md` 规范，**GPT、Claude、Gemini、Muse、豆包、千问、MiniMax 全平台都适用**。将本仓库克隆到对应平台的技能目录（或在豆包 / 千问 / MiniMax Agent 中导入 `SKILL.md` 与 `references/`）即可生效：
+本技能包采用标准 `SKILL.md` 规范，**GPT、Claude、Gemini、Muse、豆包工作、千问、MiniMax、Kimi 全平台都适用**。将本仓库克隆到对应平台的技能目录（或在豆包工作 / 千问 / MiniMax / Kimi Agent 中导入 `SKILL.md` 与 `references/`）即可生效：
 
 ```bash
 # Gemini / Antigravity / Muse / 通用 .agents 规范
@@ -138,7 +153,7 @@ git clone https://github.com/zhenbai123/GPT-code-video-skills.git ~/.claude/skil
 git clone https://github.com/zhenbai123/GPT-code-video-skills.git ~/.codex/skills/video-code-studio
 ```
 
-> 豆包（电脑版工作模式）、千问（Qwen Code / 百炼 Agent）、MiniMax（MiniMax Agent / Coding Plan）同样支持直接加载本仓库中的 `SKILL.md`、16 份参考手册（`00`–`15`）与零依赖 Python 脚本。
+> 豆包工作（电脑版工作模式）、千问（Qwen Code / 百炼 Agent）、MiniMax（MiniMax Agent / Coding Plan）、Kimi（Kimi Code / Kimi Agent）同样支持直接加载本仓库中的 `SKILL.md`、16 份参考手册（`00`–`15`）与零依赖 Python 脚本。
 
 安装后在对话中直接输入例如：
 - 「帮我拆解这条 `demo.mp4`，逐镜判断是实拍、AI 还是代码渲染，生成 `report.html`，并**反推每个镜头的视频提示词**和纯代码复刻方案」
@@ -149,19 +164,20 @@ git clone https://github.com/zhenbai123/GPT-code-video-skills.git ~/.codex/skill
 ### 2. 命令行直接使用两大内置脚本（零 pip 依赖）
 
 ```bash
-# ① 检索全部 662 个开源视频技能
-python3 scripts/query_skills.py --stats
+# ① 检索全部 662 个开源视频技能（支持 --lang zh-CN|zh-TW|en|es|ru|ja）
+python3 scripts/query_skills.py --stats --lang zh-CN
 python3 scripts/query_skills.py -c story --safe-only -n 15
 python3 scripts/query_skills.py -q "remotion 剪映" --safe-only
 python3 scripts/query_skills.py --tested --format detail
 
-# ② 全能视频逆向拆解、可视化报告、特殊时刻慢放与本地复刻组装
-python3 scripts/reverse_video_probe.py decompose ref.mp4 -o out/ref
-python3 scripts/reverse_video_probe.py summary out/ref
+# ② 全能视频逆向拆解、可视化报告、特殊时刻慢放与本地复刻组装（report.html 右上角支持 6 语言实时切换）
+python3 scripts/reverse_video_probe.py decompose ref.mp4 -o out/ref --lang zh-CN
+python3 scripts/reverse_video_probe.py summary out/ref --lang en
 python3 scripts/reverse_video_probe.py apply-review out/ref --by agent
 python3 scripts/reverse_video_probe.py moments ref.mp4 -o out/ref --start 5.0 --end 7.0 --every 0.1 --slow 0.25
 python3 scripts/reverse_video_probe.py remake out/ref
 python3 scripts/reverse_video_probe.py pdf out/ref
+python3 scripts/reverse_video_probe.py memory set lang zh-CN   # 可自由切换 zh-CN / zh-TW / en / es / ru / ja
 ```
 
 ---

@@ -1,7 +1,7 @@
 ---
 name: video-code-studio
 description: >-
-  全景 AI 编程做视频、视频逆向拆解反推提示词、高保真严格视频复刻与纯代码动画导演技能（GPT、Claude、Gemini、Muse、豆包、千问、MiniMax 全平台都适用；内置零依赖视频逆向拆解与可视化报告引擎、四层 VIDEO.md 拆片规范、严格视频复刻核心准则、662 个开源视频 Skill、10 大分类手册与 16 项实测基准）。
+  全景 AI 编程做视频、视频逆向拆解反推提示词、高保真严格视频复刻与纯代码动画导演技能（GPT、Claude、Gemini、Muse、豆包工作、千问、MiniMax、Kimi 全平台都适用；内置 6 语言自由切换：简体中文/繁體中文/English/Español/Русский/日本語；内置零依赖视频逆向拆解与可视化报告引擎、四层 VIDEO.md 拆片规范、严格视频复刻核心准则、662 个开源视频 Skill、10 大分类手册与 16 项实测基准）。
   当用户需要以下任一任务时激活本技能：(1) 逆向拆解参考视频、逐镜判断 11 类制作方式（实拍/AI/3D/2D/定格/代码渲染/影视片段等）与 AI 二次加工、提取音轨波形与 BPM 卡点、抓魔术/反转/高光逐帧慢放、反推视频提示词（文生图 Image Prompt / 图生视频 Video Prompt / 纯代码动效规格）或生成 VIDEO.md 拆片包与可视化 report.html/PDF 报告；
   (2) 高保真复刻/二创参考视频（含本地时间线组装、静图推拉重建、商品实图优先与目视核验、人物身份与同场拍摄 One Sitting 锁定、原生对口型与连续口播一条过、四条剪辑与合成红线、多镜头连贯性与绑定成片的终验闭环）；
   (3) 使用纯代码（HTML5 Canvas / Remotion / HyperFrames / Manim / Three.js / FFmpeg）生成或渲染 2D/3D 动画、宣传片、科普解说、短视频、动效 Logo 或 MV；
@@ -10,7 +10,8 @@ description: >-
 
 # Video Code Studio — 全景 AI 视频导演、逆向反推引擎与 662 技能路由库
 
-> **适用平台**：**GPT（Codex / ChatGPT）、Claude（Claude Code / Claude Desktop）、Gemini（Antigravity / Gemini CLI）、Muse、豆包、千问（Qwen）、MiniMax 全平台都适用！**
+> **适用平台**：**GPT（Codex / ChatGPT）、Claude（Claude Code / Claude Desktop）、Gemini（Antigravity / Gemini CLI）、Muse、豆包工作、千问（Qwen）、MiniMax、Kimi 全平台都适用！**  
+> **6 语言自由切换**：原生支持 **`zh-CN`（简体中文）/ `zh-TW`（繁體中文）/ `en`（English）/ `es`（Español）/ `ru`（Русский）/ `ja`（日本語）**。当用户用任一语言对话或明确指定切换语言时，全程使用该语言回复，在调用下方脚本时透传 `--lang <代码>`，并通过 `memory set lang <代码>` 持久化记住偏好；生成的 `report.html` 右上角自带 6 语种实时切换按钮。
 
 本技能将四大核心视频工程能力完整内建于本地（无需安装任何外部逆向或商业 CLI）：
 1. **零依赖视频逆向拆解与提示词反推引擎**（内置 `scripts/reverse_video_probe.py`，仅需 `python3` + `ffmpeg`/`ffprobe`，一站式完成元数据/转码/AIGC 取证、智能切镜、逐镜重复帧/平坦度/色板检测、音轨波形 `audio.png` 与 BPM 卡点估算、全片故事板、四层省 Token `VIDEO.md` 拆片包、离线可视化网页报告 `report.html`/`report.pdf`、魔术/高光慢放抓帧 `moments`、看图复核融合 `apply-review` 与本地时间线组装 `remake`）。
@@ -52,21 +53,21 @@ description: >-
 ## 二、内置零依赖 CLI 脚本速查
 
 ```bash
-# 1) 检索全部 662 个开源视频技能
-python3 ~/.agents/skills/video-code-studio/scripts/query_skills.py --stats
-python3 ~/.agents/skills/video-code-studio/scripts/query_skills.py -c story --safe-only -n 15
+# 1) 检索全部 662 个开源视频技能（支持 --lang zh-CN|zh-TW|en|es|ru|ja 自由切换 6 语种输出）
+python3 ~/.agents/skills/video-code-studio/scripts/query_skills.py --stats --lang zh-CN
+python3 ~/.agents/skills/video-code-studio/scripts/query_skills.py -c story --safe-only -n 15 --lang en
 python3 ~/.agents/skills/video-code-studio/scripts/query_skills.py -q "remotion 剪映" --safe-only
 python3 ~/.agents/skills/video-code-studio/scripts/query_skills.py --tested --format detail
 
-# 2) 内置全功能视频逆向拆解、可视化报告、特殊时刻与本地复刻引擎
+# 2) 内置全功能视频逆向拆解、可视化报告、特殊时刻与本地复刻引擎（report.html 内置 6 语言实时切换）
 PROBE=~/.agents/skills/video-code-studio/scripts/reverse_video_probe.py
-python3 "$PROBE" decompose ref.mp4 -o out/ref              # 全量拆解 -> VIDEO.md + video/*.md + storyboard + audio.png + report.html
-python3 "$PROBE" summary out/ref                           # 打印极省 Token 的紧凑摘要
+python3 "$PROBE" decompose ref.mp4 -o out/ref --lang zh-CN # 全量拆解 -> VIDEO.md + video/*.md + storyboard + audio.png + report.html
+python3 "$PROBE" summary out/ref --lang ja                 # 任意语言打印极省 Token 的紧凑摘要
 python3 "$PROBE" apply-review out/ref --by agent           # 将看图复核结果 review_answers.json 融合重写全包与 report.html
 python3 "$PROBE" moments ref.mp4 -o out/ref --start 5.0 --end 7.0 --every 0.1 --slow 0.25  # 魔术/高光逐帧网格 + 0.25x慢放
 python3 "$PROBE" remake out/ref                            # 自动重建静图推拉 + 按 remake/mine.json 组装复刻成片
 python3 "$PROBE" pdf out/ref                               # 导出可打印 report.pdf
-python3 "$PROBE" memory show                               # 查看/记录默认模型与历史纠错偏好
+python3 "$PROBE" memory set lang zh-CN                     # 持久化默认语言（zh-CN / zh-TW / en / es / ru / ja）与纠错偏好
 ```
 
 ---
